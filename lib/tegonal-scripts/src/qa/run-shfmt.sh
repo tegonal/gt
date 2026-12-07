@@ -6,7 +6,7 @@
 #  \__/\__/\_, /\___/_//_/\_,_/_/         It is licensed under Apache License 2.0
 #         /___/                           Please report bugs and contribute back your improvements
 #
-#                                         Version: v5.3.0
+#                                         Version: v5.3.1
 #######  Description  #############
 #
 #  function which runs shfmt on defined paths, ignoring *.doc.sh files.
@@ -20,7 +20,7 @@
 #    dir_of_tegonal_scripts="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" >/dev/null && pwd 2>/dev/null)/../lib/tegonal-scripts/src"
 #    source "$dir_of_tegonal_scripts/setup_tegonal_scripts.sh" "$dir_of_tegonal_scripts"
 #
-#    source "$dir_of_tegonal_scripts/qa/run-shfmt.sh"
+#    sourceOnce "$dir_of_tegonal_scripts/qa/run-shfmt.sh"
 #
 #    # shellcheck disable=SC2034   # is passed by name to runShfmt
 #    declare -a dirs=(
