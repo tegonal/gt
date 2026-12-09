@@ -95,7 +95,7 @@ function gt_self_update() {
 
 	local tmpDir
 	tmpDir=$(mktemp -d -t gt-install-XXXXXXXXXX)
-	cp -r "$installDir" "$tmpDir/gt"
+	cp -R "$installDir" "$tmpDir/gt"
 	cd "$tmpDir/gt" || die "could not cd to the tmpDir %s, see above" "$tmpDir/gt"
 	./install.sh --directory "$installDir"
 }

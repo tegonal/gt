@@ -91,8 +91,8 @@ and of course execute the `install.sh` as such.
 
 <!--suppress HtmlUnknownTag -->
 <install>
-
 <!-- auto-generated, do not modify here but in install.sh.doc -->
+
 ```bash
 #!/usr/bin/env bash
 currentDir=$(pwd) &&
@@ -248,8 +248,8 @@ in your `$fpath`.
 First of all, you can always run `gt --help`, to see the available commands:
 
 <gt-help>
-
 <!-- auto-generated, do not modify here but in src/gt.sh -->
+
 ```text
 Commands:
 pull          pull files from a previously defined remote
@@ -282,8 +282,8 @@ Use this command to manage remotes.
 Following the output of running `gt remote --help`:
 
 <gt-remote-help>
-
 <!-- auto-generated, do not modify here but in src/gt-remote.sh -->
+
 ```text
 Commands:
 add      add a remote
@@ -302,8 +302,8 @@ v3.2.0-SNAPSHOT
 Some examples (see documentation of each sub command in subsection for more details):
 
 <gt-remote>
-
 <!-- auto-generated, do not modify here but in src/gt-remote.sh.doc -->
+
 ```bash
 #!/usr/bin/env bash
 
@@ -324,8 +324,8 @@ gt remote remove -r tegonal-scripts
 Following the output of running `gt remote add --help`:
 
 <gt-remote-add-help>
-
 <!-- auto-generated, do not modify here but in src/gt-remote.sh -->
+
 ```text
 Parameters:
 -r|--remote              name identifying this remote
@@ -368,8 +368,8 @@ v3.2.0-SNAPSHOT
 Following the output of running `gt remote remove --help`:
 
 <gt-remote-remove-help>
-
 <!-- auto-generated, do not modify here but in src/gt-remote.sh -->
+
 ```text
 Parameters:
 -r|--remote              define the name of the remote which shall be removed
@@ -400,8 +400,8 @@ v3.2.0-SNAPSHOT
 Following the output of running `gt remote list --help`:
 
 <gt-remote-list-help>
-
 <!-- auto-generated, do not modify here but in src/gt-remote.sh -->
+
 ```text
 Parameters:
 -w|--working-directory   (optional) path which gt shall use as working directory -- default: .gt
@@ -429,8 +429,8 @@ Use this command to pull files from a previously defined remote (see [remote -> 
 Following the output of running `gt pull --help`:
 
 <gt-pull-help>
-
 <!-- auto-generated, do not modify here but in src/gt-pull.sh -->
+
 ```text
 Parameters:
 -r|--remote                  name of the remote repository
@@ -478,8 +478,8 @@ v3.2.0-SNAPSHOT
 Full usage example:
 
 <gt-pull>
-
 <!-- auto-generated, do not modify here but in src/gt-pull.sh.doc -->
+
 ```bash
 #!/usr/bin/env bash
 
@@ -615,8 +615,8 @@ already exist locally.
 Following the output of running `gt re-pull --help`:
 
 <gt-re-pull-help>
-
 <!-- auto-generated, do not modify here but in src/gt-re-pull.sh -->
+
 ```text
 Parameters:
 -r|--remote              (optional) if set, only the remote with this name is reset, otherwise all are reset
@@ -646,8 +646,8 @@ v3.2.0-SNAPSHOT
 Full usage example:
 
 <gt-re-pull>
-
 <!-- auto-generated, do not modify here but in src/gt-re-pull.sh.doc -->
+
 ```bash
 #!/usr/bin/env bash
 
@@ -680,8 +680,8 @@ re-fetch all files.
 Following the output of running `gt reset --help`:
 
 <gt-reset-help>
-
 <!-- auto-generated, do not modify here but in src/gt-reset.sh -->
+
 ```text
 Parameters:
 -r|--remote              (optional) if set, only the remote with this name is reset, otherwise all are reset
@@ -710,8 +710,8 @@ v3.2.0-SNAPSHOT
 Full usage example:
 
 <gt-reset>
-
 <!-- auto-generated, do not modify here but in src/gt-reset.sh.doc -->
+
 ```bash
 #!/usr/bin/env bash
 
@@ -742,8 +742,8 @@ Use this command to update already pulled files.
 Following the output of running `gt update --help`:
 
 <gt-update-help>
-
 <!-- auto-generated, do not modify here but in src/gt-update.sh -->
+
 ```text
 Parameters:
 -r|--remote              (optional) if set, only the files of this remote are updated, otherwise all
@@ -774,8 +774,8 @@ v3.2.0-SNAPSHOT
 Full usage example:
 
 <gt-update>
-
 <!-- auto-generated, do not modify here but in src/gt-update.sh.doc -->
+
 ```bash
 #!/usr/bin/env bash
 
@@ -981,8 +981,8 @@ You can update gt by using gt (which in turn uses its install.sh)
 Following the output of running `gt self-update --help`:
 
 <gt-self-update-help>
-
 <!-- auto-generated, do not modify here but in src/gt-self-update.sh -->
+
 ```text
 Parameters:
 --force   if set to true, then install.sh will be called even if gt is already on latest tag -- default false

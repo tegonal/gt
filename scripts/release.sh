@@ -56,7 +56,6 @@ function release() {
 
 		updateVersionInNonShFiles "${updateVersionInNonShFilesArgs[@]}"
 
-		# same as in pull-hook.sh
 		local -r githubUrl="https://github.com/tegonal/gt"
 		replaceTagInPullRequestTemplate "$projectsRootDir/.github/PULL_REQUEST_TEMPLATE.md" "$githubUrl" "$version" || die "could not fill the placeholders in PULL_REQUEST_TEMPLATE.md"
 
