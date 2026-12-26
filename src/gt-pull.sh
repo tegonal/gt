@@ -80,8 +80,8 @@ export GT_VERSION='v3.3.0-SNAPSHOT'
 if ! [[ -v dir_of_gt ]]; then
 	dir_of_gt="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" >/dev/null && pwd 2>/dev/null)"
 	readonly dir_of_gt
+	source "$dir_of_gt/dirsSrc.source.sh"
 fi
-source "$dir_of_gt/dirsSrc.source.sh"
 sourceOnce "$dir_of_gt/gt-reset.sh"
 sourceOnce "$dir_of_gt/gt-self-update.sh"
 sourceOnce "$dir_of_gt/pulled-utils.sh"

@@ -21,8 +21,8 @@ export GT_VERSION='v3.3.0-SNAPSHOT'
 if ! [[ -v dir_of_gt ]]; then
 	dir_of_gt="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" >/dev/null && pwd 2>/dev/null)"
 	readonly dir_of_gt
+	source "$dir_of_gt/dirsSrc.source.sh"
 fi
-source "$dir_of_gt/dirsSrc.source.sh"
 sourceOnce "$dir_of_gt/utils.sh"
 sourceOnce "$dir_of_tegonal_scripts/utility/checks.sh"
 sourceOnce "$dir_of_tegonal_scripts/utility/parse-fn-args.sh"

@@ -16,8 +16,8 @@ GT_VERSION="v3.3.0-SNAPSHOT"
 if ! [[ -v scriptsDir ]]; then
 	scriptsDir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" >/dev/null && pwd 2>/dev/null)"
 	readonly scriptsDir
+	source "$scriptsDir/dirs.source.sh"
 fi
-source "$scriptsDir/dirs.source.sh"
 sourceOnce "$dir_of_github_commons/gt/pull-hook-functions.sh"
 sourceOnce "$dir_of_tegonal_scripts/releasing/update-version-scripts.sh"
 sourceOnce "$dir_of_tegonal_scripts/utility/parse-args.sh"
