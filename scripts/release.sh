@@ -20,6 +20,7 @@ if ! [[ -v scriptsDir ]]; then
 fi
 sourceOnce "$dir_of_tegonal_scripts/releasing/release-files-template.sh"
 sourceOnce "$scriptsDir/before-pr.sh"
+sourceOnce "$scriptsDir/find-files-to-release.sh"
 sourceOnce "$scriptsDir/prepare-next-dev-cycle.sh"
 sourceOnce "$scriptsDir/update-version-in-non-sh-files.sh"
 
@@ -36,14 +37,6 @@ function release() {
 	if ! wget -q -O- "https://api.github.com/repos/tegonal/gt/actions/workflows/installation.yml/runs?per_page=1&status=completed&branch=main" | grep '"conclusion": "success"' >/dev/null; then
 		die "installation workflow failed, you should not release ;-)"
 	fi
-
-	function findFilesToRelease() {
-		find "$projectDir/src" \
-			"$projectDir/install.sh" "$projectDir/install.doc.sh" \
-			"$projectDir/.github/workflows/gt-update.yml" \
-			\( -not -name "*.doc.sh" -o -name "install.doc.sh" \) \
-			"$@"
-	}
 
 	function release_afterVersionHook() {
 		source "$dir_of_tegonal_scripts/releasing/params/after-version-update-hook.params.source.sh" || traceAndDie "could not source after-version-update-hook.params.source.sh"

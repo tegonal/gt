@@ -603,9 +603,48 @@ Once a consumer modifies the content of a placeholder then those lines will not 
 [`gt update`](#update). A simple way for a consumer to change parts of the pulled file.
 
 Placeholders are typically used for parts where you expect that consumer might change it and where you in turn don't
-expect to make updates in the future. If you should do an update and you think it is relevant for consumers as well,
+expect to make updates in the future. If you do an update and you think it is relevant for consumers as well,
 then you should rename the placeholder so that the consumers get the update again (e.g. by renaming it from xyz to
 xyz-v2).
+
+A must-have when using placeholders is the script src/qa/check-gt-placeholders.sh which you fetch via gt as well:
+```
+export GT_VERSION=3.3.0-SNAPSHOT
+gt remote add -r gt -u https://github.com/tegonal/gt
+gt pull -r gt -t "$GT_VERSION" -p src/qa/check-gt-placeholders.sh
+```
+Note that it is using other scripts from [tegonal-scripts](https://github.com/tegonal/tegonal-scripts).
+Should you not already use them in your repo, then you might want to fetch them as well. Alternatively you can declare
+`declare dir_of_tegonal_scripts=$HOME/.local/lib/gt/lib/tegonal-scripts/src` (assuming you are using the default
+install location of gt).
+
+And then you can use it as follows in your scripts:
+
+<qa-check-gt-placeholders>
+<!-- auto-generated, do not modify here but in src/qa/check-gt-placeholders.sh.doc -->
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+shopt -s inherit_errexit || { echo >&2 "ERROR: inherit_errexit requires bash version >=4.4" && exit 1; }
+scriptsDir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" >/dev/null && pwd 2>/dev/null)"
+# Assumes gt scripts were fetched with gt - adjust location accordingly
+dir_of_gt="$scriptsDir/../lib/gt/src"
+# Assumes tegonal's scripts were fetched with gt - adjust location accordingly
+dir_of_tegonal_scripts="$scriptsDir/../lib/tegonal-scripts/src"
+source "$dir_of_tegonal_scripts/setup_tegonal_scripts.sh" "$dir_of_tegonal_scripts"
+sourceOnce "$dir_of_gt/qa/check-gt-placeholders.sh"
+
+function findScripts() {
+	find "$scriptsDir/../src" -name "*.sh" -not -name "*.doc.sh" "$@"
+}
+
+# uses the function findScripts which determines which files shall be checked for placeholders
+checkGtPlaceholders findScripts
+```
+
+</qa-check-gt-placeholders>
+
 
 ## re-pull
 
