@@ -58,11 +58,21 @@ function checkGtPlaceholders() {
 	shift 1 || traceAndDie "could not shift by 1"
 	exitIfArgIsNotFunction "$checkGtPlaceholders_findFilesToCheck" 1
 
-	local file line token identifier placeholderType openPlaceholder
+	local file line identifier placeholderType openPlaceholder
 	local -i lineNumber fileCounter=0 errorCounter=0 placeholderCounter=0 startCount endCount
 	local -A identifiers startCounts endCounts firstStartLine firstEndLine
 
-	local -r placeholderCandidateRegex='(gt-pl[[:alnum:]_]{6,}-[[:alnum:]_][[:alnum:]_-]*)'
+	# same rules as in pulled-utils.sh
+	# written via $marker so that this script does not contain literals which it would report itself
+	local -r marker="gt-placeholder"
+	# the suffix needs to be followed by a space, a closing comment or the end of the line
+	local -r boundaryRegex='([[:space:]]|-->|\*/|$)'
+	local -r startRegex="$marker-([[:alnum:]._-]+)-start$boundaryRegex"
+	local -r endRegex="$marker-([[:alnum:]._-]+)-end$boundaryRegex"
+	# a correct marker and suffix but something follows the suffix, e.g. a version
+	local -r suffixedRegex="$marker-[[:alnum:]._-]+-(start|end)"
+	# catches typos in the marker or suffix, but only for text which resembles a whole placeholder
+	local -r resemblingRegex='gt-pl[[:alnum:]_]{6,}-.+-(s[[:alnum:]]{2,4}|e[[:alnum:]]{1,3})([^[:alnum:]_]|$)'
 
 	if ! while IFS= read -r -d $'\0' file; do
 		((++fileCounter))
@@ -78,48 +88,45 @@ function checkGtPlaceholders() {
 		while IFS= read -r line || [[ -n "$line" ]]; do
 			((++lineNumber))
 
-			[[ "$line" =~ $placeholderCandidateRegex ]] || continue
-			token="${BASH_REMATCH[1]}"
+			if [[ "$line" =~ $startRegex ]]; then
+				placeholderType=start
+			elif [[ "$line" =~ $endRegex ]]; then
+				placeholderType=end
+			elif [[ "$line" =~ $suffixedRegex || "$line" =~ $resemblingRegex ]]; then
+				logError "invalid gt placeholder in %s:%s, expected %s-<id>-start|end where <id> consists of alphanumeric characters as well as . _ or - : %s" \
+					"$file" "$lineNumber" "$marker" "$line"
+				((++errorCounter))
+				continue
+			else
+				continue
+			fi
+			identifier="${BASH_REMATCH[1]}"
 
 			# -start and -end need to be on different lines, hence there can only be one placeholder per line
-			if [[ "${line#*"$token"}" =~ $placeholderCandidateRegex ]]; then
+			if [[ "${line#*"$marker-"}" == *"$marker-"* ]]; then
 				logError "more than one gt placeholder in %s:%s, -start and -end need to be on different lines" \
 					"$file" "$lineNumber"
 				((++errorCounter))
 				continue
 			fi
+			identifiers["$identifier"]=1
 
-			# the token charset includes '-', so a directly following '-->' (or '--') got swallowed, strip it
-			while [[ "$token" == *- ]]; do token="${token%-}"; done
-
-			if [[ "$token" =~ ^gt-placeholder-([[:alnum:]_-]+)-(start|end)$ ]]; then
-				identifier="${BASH_REMATCH[1]}"
-				placeholderType="${BASH_REMATCH[2]}"
-				identifiers["$identifier"]=1
-				if [[ "$placeholderType" == start ]]; then
-					startCounts["$identifier"]=$((${startCounts["$identifier"]:-0} + 1))
-					[[ -v firstStartLine["$identifier"] ]] || firstStartLine["$identifier"]=$lineNumber
-				else
-					endCounts["$identifier"]=$((${endCounts["$identifier"]:-0} + 1))
-					[[ -v firstEndLine["$identifier"] ]] || firstEndLine["$identifier"]=$lineNumber
+			if [[ "$placeholderType" == start ]]; then
+				startCounts["$identifier"]=$((${startCounts["$identifier"]:-0} + 1))
+				[[ -v firstStartLine["$identifier"] ]] || firstStartLine["$identifier"]=$lineNumber
+				if [[ -z "$openPlaceholder" ]]; then
+					openPlaceholder="$identifier"
+				elif [[ "$openPlaceholder" != "$identifier" ]]; then
+					logError "gt placeholder \033[0;36m%s-%s\033[0m starts inside %s-%s in %s:%s, placeholders must not overlap or be nested" \
+						"$marker" "$identifier" "$marker" "$openPlaceholder" "$file" "$lineNumber"
+					((++errorCounter))
 				fi
-
-				if [[ "$placeholderType" == start ]]; then
-					if [[ -z "$openPlaceholder" ]]; then
-						openPlaceholder="$identifier"
-					elif [[ "$openPlaceholder" != "$identifier" ]]; then
-						logError "gt placeholder \033[0;36mgt-placeholder-%s\033[0m starts inside gt-placeholder-%s in %s:%s, placeholders must not overlap or be nested" \
-							"$identifier" "$openPlaceholder" "$file" "$lineNumber"
-						((++errorCounter))
-					fi
-				elif [[ "$openPlaceholder" == "$identifier" ]]; then
+			else
+				endCounts["$identifier"]=$((${endCounts["$identifier"]:-0} + 1))
+				[[ -v firstEndLine["$identifier"] ]] || firstEndLine["$identifier"]=$lineNumber
+				if [[ "$openPlaceholder" == "$identifier" ]]; then
 					openPlaceholder=""
 				fi
-
-			else
-				logError "invalid gt placeholder \033[0;36m%s\033[0m in %s:%s, expected gt-placeholder-<id>-start|end (typo, missing suffix or unsupported character in the id?)" \
-					"$token" "$file" "$lineNumber"
-				((++errorCounter))
 			fi
 
 		done <"$file"
@@ -130,12 +137,12 @@ function checkGtPlaceholders() {
 			endCount=${endCounts["$identifier"]:-0}
 
 			if ((startCount != 1 || endCount != 1)); then
-				logError "unmatched gt placeholder \033[0;36mgt-placeholder-%s\033[0m in %s: found %s ...-start and %s ...-end" \
-					"$identifier" "$file" "$startCount" "$endCount"
+				logError "unmatched gt placeholder \033[0;36m%s-%s\033[0m in %s: found %s ...-start and %s ...-end" \
+					"$marker" "$identifier" "$file" "$startCount" "$endCount"
 				((++errorCounter))
 			elif ((firstStartLine["$identifier"] > firstEndLine["$identifier"])); then
-				logError "gt placeholder \033[0;36mgt-placeholder-%s\033[0m in %s: -end (line %s) comes before -start (line %s)" \
-					"$identifier" "$file" "${firstEndLine["$identifier"]}" "${firstStartLine["$identifier"]}"
+				logError "gt placeholder \033[0;36m%s-%s\033[0m in %s: -end (line %s) comes before -start (line %s)" \
+					"$marker" "$identifier" "$file" "${firstEndLine["$identifier"]}" "${firstStartLine["$identifier"]}"
 				((++errorCounter))
 			fi
 		done
