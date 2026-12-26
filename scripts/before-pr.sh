@@ -19,6 +19,7 @@ if ! [[ -v scriptsDir ]]; then
 fi
 sourceOnce "$dir_of_tegonal_scripts/qa/run-shellspec-if-installed.sh"
 sourceOnce "$scriptsDir/check-help-callable.sh"
+sourceOnce "$scriptsDir/check-gt-placeholders.sh"
 sourceOnce "$scriptsDir/cleanup-on-push-to-main.sh"
 sourceOnce "$scriptsDir/run-shellcheck.sh"
 
@@ -28,7 +29,8 @@ function beforePr() {
 	runShellspecIfInstalled --jobs 2 &&
 		customRunShellcheck &&
 		cleanupOnPushToMain &&
-		customCheckHelpCallable
+		customCheckHelpCallable &&
+		customCheckGtPlaceholders
 }
 
 ${__SOURCED__:+return}

@@ -42,6 +42,7 @@ function cleanupOnPushToMain() {
 
 	updateBashDocumentation "$projectDir/install.sh" "install" . README.md || die "could not update install documentation"
 	updateBashDocumentation "$projectDir/src/install/include-install-doc.sh" "include-install" . README.md || die "could not update include-install documentation"
+	updateBashDocumentation "$projectDir/src/qa/check-gt-placeholders.sh" "qa-check-gt-placeholders" . README.md || die "could not update include-install documentation"
 
 	local -ra additionalHelp=(
 		gt-remote-add "src/gt-remote.sh" "add --help"
