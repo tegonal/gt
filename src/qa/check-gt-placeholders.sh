@@ -6,7 +6,7 @@
 #  \__/\__/\_, /\___/_//_/\_,_/_/         It is licensed under European Union Public License v. 1.2
 #         /___/                           Please report bugs and contribute back your improvements
 #
-#                                         Version: v6.2.0-SNAPSHOT
+#                                         Version: v3.3.0
 #######  Description  #############
 #
 #  Function which checks that files a given find command finds only contain valid gt placeholders
