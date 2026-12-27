@@ -27,8 +27,8 @@ and such.
 <summary>The initial idea behind this project:</summary>
 
 You have scripts you use in multiple projects and would like to have a single place where you maintain them.
-Maybe you even made them public so that others can use them as well
-(as we have done with [Tegonal scripts](https://github.com/tegonal/scripts)).
+Maybe you even made them public so that others can use them as well (as we have done
+with [Tegonal scripts](https://github.com/tegonal/scripts)).
 This tool provides an easy way to pull them into your project.
 
 Likewise, you can use gt to pull other kind of scripts (not only bash scripts, e.g. gradle scripts), config files,
@@ -46,23 +46,23 @@ Latest version: [README of v3.3.0](https://github.com/tegonal/gt/tree/v3.3.0/REA
 **Table of Contents**
 
 - [Installation](#installation)
-	- [install.sh](#using-installsh)
-	- [manually](#manually)
-	- [additional installation steps](#additional-installation-steps)
+    - [install.sh](#using-installsh)
+    - [manually](#manually)
+    - [additional installation steps](#additional-installation-steps)
 - [Usage](#usage)
-	- [remote](#remote)
-		- [add](#add)
-		- [remove](#remove)
-		- [list](#list)
-	- [pull](#pull)
-		- [Pull Hook](#pull-hook)
-		- [Placeholders](#placeholders)
-	- [re-pull](#re-pull)
-	- [reset](#reset)
-	- [update](#update)
-		- [GitHub Workflow](#github-workflow)
-		- [Gitlab Job](#gitlab-job) <!-- if you change this anchor then update src/gitlab/install-gt.sh -->
-	- [self-update](#self-update)
+    - [remote](#remote)
+        - [add](#add)
+        - [remove](#remove)
+        - [list](#list)
+    - [pull](#pull)
+        - [Pull Hook](#pull-hook)
+        - [Placeholders](#placeholders)
+    - [re-pull](#re-pull)
+    - [reset](#reset)
+    - [update](#update)
+        - [GitHub Workflow](#github-workflow)
+        - [Gitlab Job](#gitlab-job) <!-- if you change this anchor then update src/gitlab/install-gt.sh -->
+    - [self-update](#self-update)
 - [FAQ](#faq)
 - [Contributors and contribute](#contributors-and-contribute)
 - [License](#license)
@@ -142,11 +142,11 @@ currentDir=$(pwd) &&
 9. `chmod +x ./install.sh`  
    make install.sh executable
 10. `echo "..."`  
-	output the result of the verification
+    output the result of the verification
 11. `./install.sh`
-	execute the installation as such
+    execute the installation as such
 12. `false || cd "$currentDir" && rm -r "$tmpDir ...`
-	cleanup step: go back to where you have been before and delete the tmpDir
+    cleanup step: go back to where you have been before and delete the tmpDir
 
 </details>
 
@@ -189,18 +189,18 @@ Last but not least, see [additional installation steps](#additional-installation
      echo "verification successful" || echo "verification failed, don't continue"
    rm -r ./gpg
    ```
-   Note, `gpg --verify` does not fail if the key which created the signature was revoked in the meantime
-   (it only verifies the signature). Take a look at the output (the [`install.sh`](#using-installsh) checks this 
+   Note, `gpg --verify` does not fail if the key which created the signature was revoked in the meantime (it only
+   verifies the signature). Take a look at the output (the [`install.sh`](#using-installsh) checks this
    automatically)
 5. copy the src directory to a place where you want to store gt:
-	1. For instance, if you only want it for the current user, then place it into $HOME/.local/lib/gt
-	2. if it shall be available for all users, then place it e.g. in /opt/gt or
-	3. into your project directory in case you want that other contributors can use it as well without an own
-	   installation
+    1. For instance, if you only want it for the current user, then place it into $HOME/.local/lib/gt
+    2. if it shall be available for all users, then place it e.g. in /opt/gt or
+    3. into your project directory in case you want that other contributors can use it as well without an own
+       installation
 6. optional: create a symlink:
-	1. only for the current user `ln -s "$HOME/.local/lib/gt/src/gt.sh" "$HOME/.local/bin/gt"`
-	2. globally `ln -s "$HOME/.local/lib/gt/src/gt.sh" "/usr/local/bin/gt"`
-	3. in project: `ln -s ./lib/gt/src/get.sh ./gt`
+    1. only for the current user `ln -s "$HOME/.local/lib/gt/src/gt.sh" "$HOME/.local/bin/gt"`
+    2. globally `ln -s "$HOME/.local/lib/gt/src/gt.sh" "/usr/local/bin/gt"`
+    3. in project: `ln -s ./lib/gt/src/get.sh ./gt`
 7. See [additional installation steps](#additional-installation-steps)
 
 ## additional installation steps
@@ -596,8 +596,10 @@ file without the need of a pull-hook.
 Creating a pull-hook for simple things such as change `tegonal` to another organisation
 in [gt-update github workflow](#required-modifications) seems a bit much. Due to this gt provides the possibility for
 source repositories (i.e. not for consumers `gt pull`ing files but for maintainers) to define placeholders.
-They are defined by using `gt-placeholder-xyz-start` on a line and `gt-placeholder-xyz-end` on another. Everything
-in between including the lines where the markers are defined are considered the content of the placeholder.
+They are defined by using `gt-placeholder-<id>-start` on a line and `gt-placeholder-<id>-end` on another (where <id>
+can consist alphanumeric characters as well as `._-`).
+Everything in between and including the lines where the markers are defined are considered the content of the
+placeholder.
 
 Once a consumer modifies the content of a placeholder then those lines will not be updated any more during a
 [`gt update`](#update). A simple way for a consumer to change parts of the pulled file.
@@ -608,11 +610,13 @@ then you should rename the placeholder so that the consumers get the update agai
 xyz-v2).
 
 A must-have when using placeholders is the script src/qa/check-gt-placeholders.sh which you fetch via gt as well:
+
 ```
 export GT_VERSION=3.3.0-SNAPSHOT
 gt remote add -r gt -u https://github.com/tegonal/gt
 gt pull -r gt -t "$GT_VERSION" -p src/qa/check-gt-placeholders.sh
 ```
+
 Note that it is using other scripts from [tegonal-scripts](https://github.com/tegonal/tegonal-scripts).
 Should you not already use them in your repo, then you might want to fetch them as well. Alternatively you can declare
 `declare dir_of_tegonal_scripts=$HOME/.local/lib/gt/lib/tegonal-scripts/src` (assuming you are using the default
@@ -644,7 +648,6 @@ checkGtPlaceholders findScripts
 ```
 
 </qa-check-gt-placeholders>
-
 
 ## re-pull
 
@@ -890,8 +893,8 @@ The setup requires three steps:
 This repository contains helper files including a `.gitlab-gt.yml` which defines two jobs:
 
 1. gt-determine-remotes which:
-	- evaluates the remotes
-	- writes a child-pipeline yml with an update job per remote
+    - evaluates the remotes
+    - writes a child-pipeline yml with an update job per remote
 2. gt-trigger-update-jobs which creates a child pipeline based on the above yml
 
 You can re-use them in your repository. We suggest you fetch them via gt 😉
@@ -906,13 +909,13 @@ are run when performing the gt update jobs.
 
 ```yml
 include:
-  - local: lib/gt/src/gitlab/.gitlab-ci.yml
-    rules:
-      - if: $DO_GT_UPDATE
+    -   local: lib/gt/src/gitlab/.gitlab-ci.yml
+        rules:
+            -   if: $DO_GT_UPDATE
 
-  - local: .gitlab/.gitlab-build.yml
-    rules:
-      - if: '$DO_GT_UPDATE == null'
+    -   local: .gitlab/.gitlab-build.yml
+        rules:
+            -   if: '$DO_GT_UPDATE == null'
 ```
 
 <details>
@@ -928,7 +931,7 @@ However, now you have to define:
 
 ```yml
 stages:
-  - gt
+    - gt
 ```
 
 make sure gt is the first stage otherwise you risk that other jobs are run in addition.
@@ -965,12 +968,12 @@ you can re-define the job by creating .gitlab/.gitlab-gt-update-remote-own-setup
 
 ```yaml
 .gt-update-remote-own-setup: # change image if you like, make sure it is still alpine based otherwise you need to adapt the before_script
-  # so that
-  image: eclipse-temurin:25-jdk-alpine
-  before_script:
-    - !reference [ .gt-update-remote-template, before_script ]
-    # add your additional steps
-    - cd subdirectory
+    # so that
+    image: eclipse-temurin:25-jdk-alpine
+    before_script:
+        - !reference [ .gt-update-remote-template, before_script ]
+        # add your additional steps
+        - cd subdirectory
 ```
 
 Once you have created `.gitlab/.gt-update-remote-own-setup.yml` the update remote job will include it as
@@ -978,18 +981,18 @@ follows (see src/gitlab/determine-gt-remotes.sh)
 
 ```yml
 update-gt:
-  extends:
-    - .gt-update-remote-template
-    - .gt-update-remote-own-setup
-  variables:
-    REMOTE_NAME: "gt"
+    extends:
+        - .gt-update-remote-template
+        - .gt-update-remote-own-setup
+    variables:
+        REMOTE_NAME: "gt"
 ```
 
 </details>
 
 #### Additional configuration
 
-The gitlab jobs (the `install-gt.sh` to be precise) require you to define a variable named 
+The gitlab jobs (the `install-gt.sh` to be precise) require you to define a variable named
 PUBLIC_GPG_KEYS_WE_TRUST which represents an armored export of all
 gpg public keys you trust signing the public keys of remotes,
 i.e. those are used to verify the public keys of the remotes you added via `gt remote add`.
@@ -999,10 +1002,10 @@ For instance, if you fetched the gitlab job via gt as suggested,
 then you would add [Tegonal's public key for github](https://tegonal.com/gpg/github.asc)
 to PUBLIC_GPG_KEYS_WE_TRUST in order that this job can update itself.
 
-Moreover, the `gt-update-remote-and-create-mr.sh` and `create-mr.sh` requires an access token which is able to 
+Moreover, the `gt-update-remote-and-create-mr.sh` and `create-mr.sh` requires an access token which is able to
 read and write to the repository as well as creating merge request. We suggest you create an access token with the name
-GT-BOT (this way an internal user is created with that name). You need to store the access token then as a CI/CD 
-variable named GT_UPDATE_API_TOKEN. Make sure you choose `mask and hide` in the visibility section when defining the 
+GT-BOT (this way an internal user is created with that name). You need to store the access token then as a CI/CD
+variable named GT_UPDATE_API_TOKEN. Make sure you choose `mask and hide` in the visibility section when defining the
 CI/CD variable.
 
 #### Scheduled job
@@ -1010,8 +1013,8 @@ CI/CD variable.
 Now, all that is left is to create a scheduled pipeline (CI/CD -> Schedules) where you need to define the CI/CD Variable
 `DO_GT_UPDATE` with value `true`. Up to you how often you want to let it run (we run it weekly).
 
-Shouldn't you see the section `Variables` when creating the scheduled pipeline, then make sure in the 
-Project Settings -> CI/CD -> section Variables you have set the `Minimum role to use pipeline variables` 
+Shouldn't you see the section `Variables` when creating the scheduled pipeline, then make sure in the
+Project Settings -> CI/CD -> section Variables you have set the `Minimum role to use pipeline variables`
 to at least `Owner`.
 
 ## self-update
@@ -1065,12 +1068,12 @@ Longer version:
 
 Most likely not, it was tested only on Ubuntu 22.04 and 24.04 with bash 5.x (it uses `shopt -s inherit_errexit` i.e.
 requires at least bash 5).
-For instance, on alpine you need to `apk add bash curl coreutils git gnupg grep perl` to make `gt update` work 
-(could be that executing other gt commands require more dependencies).
+For instance, on alpine you need to `apk add bash curl coreutils git gnupg grep perl` to make `gt update` work (could be
+that executing other gt commands require more dependencies).
 
 ## 3. Can I rename already pulled files?
 
-Yes! However, different things to consider. In order that [`gt re-pull`](#re-pull) and [`gt update`](#update) still 
+Yes! However, different things to consider. In order that [`gt re-pull`](#re-pull) and [`gt update`](#update) still
 work, you need to make a few adjustments.
 
 If the rename is static, then simply rename the file and adjust the entry in
@@ -1101,7 +1104,10 @@ for further suggestions and guidelines.
 
 # License
 
-gt is licensed under [European Union Public Licence v. 1.2](https://joinup.ec.europa.eu/collection/eupl/eupl-text-11-12).
+gt is licensed under
+[European Union Public Licence v. 1.2](https://joinup.ec.europa.eu/collection/eupl/eupl-text-11-12).
 
 gt is using:
-- [tegonal scripts](https://github.com/tegonal/scripts) licensed under [Apache 2.0](https://opensource.org/licenses/Apache2.0)
+
+- [tegonal scripts](https://github.com/tegonal/scripts) licensed
+  under [Apache 2.0](https://opensource.org/licenses/Apache2.0)

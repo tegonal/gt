@@ -256,24 +256,62 @@ function replaceGtPlaceholdersDuringUpdate() {
 		die "the given updated file %s does not exist" "$updatedFile"
 	fi
 
-	local -r gtPlaceholderRegex="gt-placeholder-(.*)-start"
+	# same rules as in check-gt-placeholders.sh
+	# written via $marker so that this script does not contain literals which it would report itself
+	local -r marker="gt-placeholder"
+	# the suffix needs to be followed by a space, a closing comment or the end of the line
+	local -r boundaryRegex='([[:space:]]|-->|\*/|$)'
+	local -r startRegex="$marker-([[:alnum:]._-]+)-start$boundaryRegex"
+	local -r endRegex="$marker-([[:alnum:]._-]+)-end$boundaryRegex"
+	# a correct marker and suffix but something follows the suffix, e.g. a version
+	local -r suffixedRegex="$marker-[[:alnum:]._-]+-(start|end)"
+	# catches typos in the marker or suffix, but only for text which resembles a whole placeholder
+	local -r resemblingRegex='gt-pl[[:alnum:]_]{6,}-.+-(s[[:alnum:]]{2,4}|e[[:alnum:]]{1,3})([^[:alnum:]_]|$)'
 
 	function extractPlaceholders() {
 		local -n extractPlaceholders_placeholders=$1
+		local -r fileName=$2
 
-		local line key block inner
-		while IFS= read -r line; do
-			if [[ $line =~ $gtPlaceholderRegex ]]; then
-				key="${BASH_REMATCH[1]}"
-				block="$line"$'\n'
-				while IFS= read -r inner; do
-					block+="$inner"$'\n'
-					[[ $inner =~ gt-placeholder-$key-end ]] && break
-				done
+		local line id type openId="" block=""
+		local -i lineNumber=0
+		while IFS= read -r line || [[ -n $line ]]; do
+			((++lineNumber))
+			type=""
+			if [[ $line =~ $startRegex ]]; then
+				type=start
+				id="${BASH_REMATCH[1]}"
+			elif [[ $line =~ $endRegex ]]; then
+				type=end
+				id="${BASH_REMATCH[1]}"
+			elif [[ $line =~ $suffixedRegex || $line =~ $resemblingRegex ]]; then
+				logWarning "ignoring what looks like an invalid gt placeholder in %s:%s: %s" "$fileName" "$lineNumber" "$line"
+			fi
+
+			if [[ $type == start && $line =~ $endRegex ]]; then
+				returnDying "-start and -end of a gt placeholder on the same line in %s:%s" "$fileName" "$lineNumber" || return $?
+			fi
+
+			if [[ $type == start ]]; then
+				[[ -z $openId ]] || returnDying "%s-%s starts inside %s-%s in %s:%s" "$marker" "$id" "$marker" "$openId" "$fileName" "$lineNumber" || return $?
+				[[ ! -v extractPlaceholders_placeholders["$id"] ]] || returnDying "%s-%s is defined twice in %s:%s" "$marker" "$id" "$fileName" "$lineNumber" || return $?
+				openId="$id"
+				block=""
+			elif [[ $type == end && $id != "$openId" ]]; then
+				logWarning "ignoring %s-%s-end without a matching -start in %s:%s" "$marker" "$id" "$fileName" "$lineNumber"
+				type=""
+			fi
+
+			if [[ -n $openId ]]; then
+				block+="$line"$'\n'
+			fi
+			if [[ $type == end ]]; then
 				# shellcheck disable=SC2034	# is used outside
-				extractPlaceholders_placeholders["$key"]="$block"
+				extractPlaceholders_placeholders["$openId"]="$block"
+				openId=""
 			fi
 		done
+
+		[[ -z $openId ]] || returnDying "%s-%s has no -end in %s" "$marker" "$openId" "$fileName" || return $?
 	}
 
 	declare -A originalPlaceholders=()
@@ -281,18 +319,27 @@ function replaceGtPlaceholdersDuringUpdate() {
 		gitFetchTagFromRemote "$remote" "$repo" "$entryTag"
 		local originalFile
 		originalFile=$(git -C "$repo" --no-pager show "tags/$entryTag:$repoPath")
-		extractPlaceholders originalPlaceholders <<<"$originalFile"
+		extractPlaceholders originalPlaceholders "tags/$entryTag:$repoPath" <<<"$originalFile"
 	fi
 
 	declare -A placeholders=()
-	extractPlaceholders placeholders <"$currentFile"
+	# shellcheck disable=SC2094	# we only read from the file don't write
+	extractPlaceholders placeholders "$currentFile" <"$currentFile"
+
+	# validate the updated file as well before we write anything
+	# shellcheck disable=SC2034	# only used for validation
+	declare -A updatedPlaceholders=()
+	# shellcheck disable=SC2094	# we only read from the file don't write
+	extractPlaceholders updatedPlaceholders "$updatedFile" <"$updatedFile"
 
 	# We know, in theory we could overwrite an existing file this way but we doubt it will happen. Also, the file name
 	# could be too long. Let's see how fast Murphy gets us.
-	local updateFileTmp="$updatedFile.gt_tmp_file"
-	key=""
-	while IFS= read -r line; do
-		if [[ $line =~ $gtPlaceholderRegex ]]; then
+	local -r updateFileTmp="$updatedFile.gt_tmp_file"
+	: >"$updateFileTmp"
+
+	local line inner key
+	while IFS= read -r line || [[ -n $line ]]; do
+		if [[ $line =~ $startRegex ]]; then
 			key="${BASH_REMATCH[1]}"
 
 			# placeholder can only be modified if it existed before and then we check if there is a difference to the original
@@ -300,23 +347,21 @@ function replaceGtPlaceholdersDuringUpdate() {
 			# If it was not changed by the user, then we want to update the placeholder to what the remote defined
 			# Note, the key is not defined in originalPlaceholders if the entryTag == tagToPull for performance reasons
 			# because then it is clear that the remote did not update
-			if [[ -v placeholders[$key] ]] && [[ ! -v originalPlaceholders[$key] || "${placeholders[$key]}" != "${originalPlaceholders[$key]}" ]]; then
-				printf "%s" "${placeholders[$key]}" >>"$updateFileTmp"
-				while IFS= read -r inner; do
-					[[ $inner =~ gt-placeholder-$key-end ]] && break
+			if [[ -v placeholders["$key"] ]] && [[ ! -v originalPlaceholders["$key"] || "${placeholders["$key"]}" != "${originalPlaceholders["$key"]}" ]]; then
+				printf "%s" "${placeholders["$key"]}" >>"$updateFileTmp"
+				while IFS= read -r inner || [[ -n $inner ]]; do
+					[[ $inner =~ $endRegex && ${BASH_REMATCH[1]} == "$key" ]] && break
 				done
 			else
-				echo "$line" >>"$updateFileTmp"
-				while IFS= read -r inner; do
-					echo "$inner" >>"$updateFileTmp"
-					[[ $inner =~ gt-placeholder-$key-end ]] && break
+				printf '%s\n' "$line" >>"$updateFileTmp"
+				while IFS= read -r inner || [[ -n $inner ]]; do
+					printf '%s\n' "$inner" >>"$updateFileTmp"
+					[[ $inner =~ $endRegex && ${BASH_REMATCH[1]} == "$key" ]] && break
 				done
 			fi
-			if [[ -v placeholders[$key] ]]; then
-				unset 'placeholders["'"$key"'"]'
-			fi
+			unset "placeholders[$key]"
 		else
-			echo "$line" >>"$updateFileTmp"
+			printf '%s\n' "$line" >>"$updateFileTmp"
 		fi
 	done <"$updatedFile"
 
@@ -327,7 +372,7 @@ function replaceGtPlaceholdersDuringUpdate() {
 	if ((${#placeholders[@]} > 0)); then
 		logWarning "looks like the following placeholders no longer exists in the file %s" "$updatedFile"
 		for key in "${!placeholders[@]}"; do
-			echo "gt-placeholder-$key"
+			echo "$marker-$key"
 		done
 	fi
 }
