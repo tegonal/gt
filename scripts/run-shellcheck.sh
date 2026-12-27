@@ -20,14 +20,14 @@ fi
 sourceOnce "$dir_of_tegonal_scripts/qa/run-shellcheck.sh"
 
 function customRunShellcheck() {
-	local srcDir="$scriptsDir/../src"
+	local srcDir="$projectDir/src"
 
 	# shellcheck disable=SC2034   # is passed by name to runShellcheck
 	local -ra dirs=("$srcDir" "$scriptsDir" "$scriptsDir/../install.sh" "$scriptsDir/../install.doc.sh")
 	local sourcePath="$srcDir:$scriptsDir:$dir_of_tegonal_scripts"
 	runShellcheck dirs "$sourcePath" || return $?
 
-	runShellcheckPullHooks "$scriptsDir/../.gt"
+	runShellcheckPullHooks "$projectDir/.gt"
 }
 
 ${__SOURCED__:+return}
