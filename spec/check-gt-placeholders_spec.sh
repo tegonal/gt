@@ -67,12 +67,20 @@ Describe 'check-gt-placeholders specs /'
 			'two dashes after start' placeholder 'a-start--'
 			'dot after end' placeholder 'a-end.'
 		End
-		It "fails because of $1"
+		It "reports $1"
 			givenFile "# gt-$2-$3"
 			When run checkGtPlaceholders findFiles
 			The status should be failure
 			The stderr should include 'invalid gt placeholder'
 		End
+	End
+
+	It 'names only the invalid placeholder, not the whole line'
+		givenFile "    #$p-schedule-start2 some comment"
+		When run checkGtPlaceholders findFiles
+		The status should be failure
+		The stderr should include "$p-schedule-start2"
+		The stderr should not include 'some comment'
 	End
 
 	It 'does not execute code contained in an identifier'

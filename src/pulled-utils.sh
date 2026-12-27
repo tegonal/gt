@@ -264,9 +264,9 @@ function replaceGtPlaceholdersDuringUpdate() {
 	local -r startRegex="$marker-([[:alnum:]._-]+)-start$boundaryRegex"
 	local -r endRegex="$marker-([[:alnum:]._-]+)-end$boundaryRegex"
 	# a correct marker and suffix but something follows the suffix, e.g. a version
-	local -r suffixedRegex="$marker-[[:alnum:]._-]+-(start|end)"
+	local -r suffixedRegex="($marker-[[:alnum:]._-]+-(start|end)[^[:space:]]*)"
 	# catches typos in the marker or suffix, but only for text which resembles a whole placeholder
-	local -r resemblingRegex='gt-pl[[:alnum:]_]{6,}-.+-(s[[:alnum:]]{2,4}|e[[:alnum:]]{1,3})([^[:alnum:]_]|$)'
+	local -r resemblingRegex='(gt-pl[[:alnum:]_]{6,}-.+-(s[[:alnum:]]{2,4}|e[[:alnum:]]{1,3}))([^[:alnum:]_]|$)'
 
 	function extractPlaceholders() {
 		local -n extractPlaceholders_placeholders=$1

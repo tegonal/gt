@@ -62,7 +62,6 @@ function checkGtPlaceholders() {
 	local -i lineNumber fileCounter=0 errorCounter=0 placeholderCounter=0 startCount endCount
 	local -A identifiers startCounts endCounts firstStartLine firstEndLine
 
-	# same rules as in pulled-utils.sh
 	# written via $marker so that this script does not contain literals which it would report itself
 	local -r marker="gt-placeholder"
 	# the suffix needs to be followed by a space, a closing comment or the end of the line
@@ -70,9 +69,9 @@ function checkGtPlaceholders() {
 	local -r startRegex="$marker-([[:alnum:]._-]+)-start$boundaryRegex"
 	local -r endRegex="$marker-([[:alnum:]._-]+)-end$boundaryRegex"
 	# a correct marker and suffix but something follows the suffix, e.g. a version
-	local -r suffixedRegex="$marker-[[:alnum:]._-]+-(start|end)"
+	local -r suffixedRegex="($marker-[[:alnum:]._-]+-(start|end)[^[:space:]]*)"
 	# catches typos in the marker or suffix, but only for text which resembles a whole placeholder
-	local -r resemblingRegex='gt-pl[[:alnum:]_]{6,}-.+-(s[[:alnum:]]{2,4}|e[[:alnum:]]{1,3})([^[:alnum:]_]|$)'
+	local -r resemblingRegex='(gt-pl[[:alnum:]_]{6,}-.+-(s[[:alnum:]]{2,4}|e[[:alnum:]]{1,3}))([^[:alnum:]_]|$)'
 
 	if ! while IFS= read -r -d $'\0' file; do
 		((++fileCounter))
@@ -92,9 +91,14 @@ function checkGtPlaceholders() {
 				placeholderType=start
 			elif [[ "$line" =~ $endRegex ]]; then
 				placeholderType=end
-			elif [[ "$line" =~ $suffixedRegex || "$line" =~ $resemblingRegex ]]; then
-				logError "invalid gt placeholder in %s:%s, expected %s-<id>-start|end where <id> consists of alphanumeric characters as well as . _ or - : %s" \
-					"$file" "$lineNumber" "$marker" "$line"
+			elif [[ "$line" =~ $suffixedRegex ]]; then
+				logError "invalid gt placeholder \033[0;36m%s\033[0m in %s:%s, -start|-end needs to be followed by a space, -->, */ or the end of the line" \
+					"${BASH_REMATCH[1]}" "$file" "$lineNumber"
+				((++errorCounter))
+				continue
+			elif [[ "$line" =~ $resemblingRegex ]]; then
+				logError "invalid gt placeholder \033[0;36m%s\033[0m in %s:%s, expected %s-<id>-start|end where <id> consists of alphanumeric characters as well as . _ or -" \
+					"${BASH_REMATCH[1]}" "$file" "$lineNumber" "$marker"
 				((++errorCounter))
 				continue
 			else
